@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will you be my Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --pink1:#ffd6e7;
+  --pink2:#ffeef6;
+  --yes:#ff3b7a;
+  --yesGlow: rgba(255,59,122,.45);
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at top, var(--pink2), var(--pink1));
+  font-family:system-ui, sans-serif;
+}
+
+.card {
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(12px);
+  border-radius:26px;
+  padding:30px 24px;
+  width:min(720px,92vw);
+  text-align:center;
+  box-shadow:0 18px 55px rgba(0,0,0,.15);
+  animation:fadeIn .8s ease;
+}
+
+h1 {
+  font-size:clamp(26px,4vw,44px);
+  min-height:3em;
+}
+
+.zone {
+  position:relative;
+  height:150px;
+  margin-top:26px;
+}
+
+button {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  padding:16px 28px;
+  font-size:18px;
+  font-weight:800;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.16);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+
+#yes {
+  left:20%;
+  background:var(--yes);
+  color:white;
+  animation:heartbeat 1.6s infinite;
+}
+
+#no {
+  left:60%;
+  background:#e5e7eb;
+}
+
+.hint {
+  font-size:13px;
+  opacity:.75;
+  margin-top:12px;
+}
+
+/* RESULT */
+.result {
+  display:none;
+  margin-top:24px;
+  animation:pop .4s ease;
+}
+
+.result h2 {
+  font-size:clamp(30px,4.5vw,46px);
+}
+
+.result p {
+  font-size:18px;
+  opacity:.85;
+  margin-top:6px;
+}
+
+/* OUR JOURNEY BUTTON */
+.journey-btn {
+  display:inline-block;
+  margin-top:18px;
+  padding:14px 30px;
+  font-size:16px;
+  font-weight:700;
+  border-radius:999px;
+  background:linear-gradient(135deg, #ff7aa2, #ff3b7a);
+  color:white;
+  text-decoration:none;
+  box-shadow:0 10px 28px rgba(255,59,122,.35);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.journey-btn:hover {
+  transform:translateY(-2px);
+  box-shadow:0 14px 36px rgba(255,59,122,.45);
+}
+
+@keyframes heartbeat {
+  0% { transform:translateY(-50%) scale(1); }
+  30% { transform:translateY(-50%) scale(1.08); }
+  60% { transform:translateY(-50%) scale(0.96); }
+  100% { transform:translateY(-50%) scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes pop {
+  from { transform:scale(.96); opacity:0; }
+  to { transform:scale(1); opacity:1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1 id="text">Palak, will you be my Valentine? 💘</h1>
+
+  <div class="zone" id="zone">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙈</button>
+  </div>
+
+  <div class="hint" id="hint">No is feeling shy 😈</div>
+
+  <div class="result" id="result">
+    <h2>You said YES 💕</h2>
+    <p>I promise to make this Valentine unforgettable.</p>
+
+    <!-- OUR JOURNEY BUTTON -->
+    <a
+      id="journeyBtn"
+      class="journey-btn"
+      href="#"
+      target="_blank"
+      rel="noopener"
+    >
+      Our Journey ✨
+    </a>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const JOURNEY_LINK = "https://docs.google.com/document/d/15LxBahZwh75Gu6zTrdm7_lHE1AfhQB51JGyfk8P3pKA/edit?tab=t.0";
+
+  /* TYPEWRITER */
+  const message = "Palak, will you be my Valentine? 💘";
+  const textEl = document.getElementById("text");
+  textEl.textContent = "";
+  let i = 0;
+  (function type(){
+    if(i < message.length){
+      textEl.textContent += message[i++];
+      setTimeout(type, 50);
+    }
+  })();
+
+  /* CONFETTI */
+  function fireConfetti(big=false){
+    confetti({
+      particleCount: big ? 380 : 120,
+      spread: big ? 160 : 80,
+      startVelocity: big ? 60 : 35,
+      origin:{ x:0.5, y:0.6 }
+    });
+  }
+
+  const zone = document.getElementById("zone");
+  const yesBtn = document.getElementById("yes");
+  const noBtn = document.getElementById("no");
+  const result = document.getElementById("result");
+  const hint = document.getElementById("hint");
+  const journeyBtn = document.getElementById("journeyBtn");
+
+  journeyBtn.href = JOURNEY_LINK;
+
+  let scale = 1;
+
+  zone.addEventListener("pointermove", e => {
+    const nb = noBtn.getBoundingClientRect();
+    const dist = Math.hypot(
+      e.clientX - (nb.left + nb.width / 2),
+      e.clientY - (nb.top + nb.height / 2)
+    );
+
+    if(dist < 120){
+      const zb = zone.getBoundingClientRect();
+      noBtn.style.left = Math.random() * (zb.width - nb.width) + "px";
+      noBtn.style.top  = Math.random() * (zb.height - nb.height) + "px";
+
+      scale = Math.min(2.3, scale + .08);
+      yesBtn.style.transform = `translateY(-50%) scale(${scale})`;
+      hint.textContent = "I think you know the answer 😌";
+      fireConfetti();
+    }
+  });
+
+  yesBtn.addEventListener("click", () => {
+    zone.style.display = "none";
+    hint.style.display = "none";
+    result.style.display = "block";
+    fireConfetti(true);
+    setTimeout(() => fireConfetti(true), 400);
+  });
+
+});
+</script>
+
+</body>
+</html>
